@@ -1,0 +1,31 @@
+name: "Hadolint Badge Generator"
+description: "Generate a badge SVG from Hadolint SARIF results"
+inputs:
+  result-file:
+    description: "Path to Hadolint SARIF result file"
+    required: true
+runs:
+  using: "composite"
+  steps:
+    - run: |
+        mkdir -p public
+        count=$(jq '[.runs[].results[]?] | length' "${{ inputs.result-file }}")
+        if [ "$count" -eq 0 ]; then
+          color="#4c1"
+          message="0 issues"
+        else
+          color="#e05d44"
+          message="$count issues"
+        fi
+        cat > public/hadolint.svg <<EOF
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="20" role="img" aria-label="Hadolint: $message">
+  <title>Hadolint: $message</title>
+  <rect rx="3" width="60" height="20" fill="#555"/>
+  <rect rx="3" x="60" width="60" height="20" fill="$color"/>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,DejaVu Sans,sans-serif" font-size="11">
+    <text x="30" y="14">Hadolint</text>
+    <text x="90" y="14">$message</text>
+  </g>
+</svg>
+EOF
+      shell: bash

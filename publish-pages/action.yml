@@ -1,0 +1,16 @@
+name: "Publish Badges"
+description: "Publish all generated badge SVGs to GitHub Pages (branch badge)"
+inputs:
+  github_token:
+    description: "GitHub Token with write access"
+    required: true
+runs:
+  using: "composite"
+  steps:
+    - name: Push badge files to branch
+      uses: stefanzweifel/git-auto-commit-action@v5
+      with:
+        branch: gh_pages
+        create_branch: true
+        commit_message: "Update pages"
+        file_pattern: public/*.svg
